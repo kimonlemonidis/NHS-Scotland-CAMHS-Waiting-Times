@@ -11,6 +11,7 @@ Fact table: Adjusted Patients Seen (Data from 07-2012 until 03-2026)
 Number of patients waiting for treatment at the end of the month for each NHS Health Board. The target standard for referral to treatment is 18 weeks, since December 2014. 
 
 **Health Board codes**
+
 https://www.opendata.nhs.scot/dataset/geography-codes-and-labels/resource/652ff726-e676-4a20-abda-435b98dd7bdc
 
 
@@ -18,10 +19,10 @@ https://www.opendata.nhs.scot/dataset/geography-codes-and-labels/resource/652ff7
 
 
 ## Data Preparation: Microsoft SQL Server (T-SQL)
-Import table “*camhs-adjusted-patients-seen.csv*” into Microsoft SQL Server as a flat file and rename this  into “*Adjusted_Patients_Seen*”. 
+- Import table “*camhs-adjusted-patients-seen.csv*” into Microsoft SQL Server as a flat file and rename this  into “*Adjusted_Patients_Seen*”. 
 Import table “*hb14_hb19.csv*” into Microsoft SQL Server as a flat file and rename this into “*Health_Boards*”.
 Produce a VIEW table by joining the fact table Adjusted_Patients_Seen with the DIMENSION table *Health_Boards*, and keeping only columns corresponding to the name of the Health Board, the month-date, the total patients seen, the total patients seen up to 18 weeks, the median time (in weeks) of patients seen and the 90% percentile time (in weeks) of patients seen. This is for performance optimisation, so that only the data required are imported into Power BI.  
-Create a “*Date_UK*” DIMENSION table in Microsoft SQL Server, with columns *DateKey*, *FullDate* (ranging from 01-07-2012 until 01-03-2026), *CalendarYear*, *CalendarMonth*, *MonthName*, *FinancialYear*, *FinancialQuarter*, and *FinancialMonthNumber*. 
+- Create a “*Date_UK*” DIMENSION table in Microsoft SQL Server, with columns *DateKey*, *FullDate* (ranging from 01-07-2012 until 01-03-2026), *CalendarYear*, *CalendarMonth*, *MonthName*, *FinancialYear*, *FinancialQuarter*, and *FinancialMonthNumber*. 
 Import all tables into Power BI 
 
 ## Modeling & Visualisation: Power BI
@@ -31,7 +32,9 @@ Import all tables into Power BI
 - Create  in *Health_Board_Waiting_Times table*, DAX measures for: *Within 18 weeks (%)*, *Within 18 weeks (Latest %)*, *Within 18 weeks (Latest Global %)*, *50% percentile (PCT50) Wait Weeks*, *90% percentile (PCT90) Wait Weeks*, *90% percentile (PCT90) Wait Weeks (Latest)*, and in *Date_UK* table a DAX a measure for *FinancialYear (End)*.
 - Create within the Dashboard, a) a title, b) KPIs with info about the latest global: percentage of patients seen within 18 weeks and the number of weeks required for 90% of patients to be seen, c) a card displaying the latest reporting date (Month and Year), d) area charts displaying, either percentages of patients seen within 18 weeks, or median/90th percentile wait times in weeks, for the whole duration for which data was collected (July 2012 - March 2026), e) a table with some of the latest data (% of patients seen within 18 weeks and the total number of patients in that period) for each Health Board. Add also: f) a slicer for filtering results according to the Financial Year (End) and g), another slicer for filtering for a specific Health Board. Lastly, h) add NHS and CAMHS logos.
 
+![Image Alt](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_Connections.png?raw=true)
 
+![Image Alt](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_Dashboard.png?raw=true)
 
 
 
@@ -50,7 +53,7 @@ Import all tables into Power BI
 <details>
 <summary><b>Click to expand: T-SQL Script</summary> 
 
-
+------------------------------------------
 **FACT table: Health_Board_Waiting_Times**
 ```sql
 CREATE VIEW Health_Board_Waiting_Times AS
@@ -127,7 +130,7 @@ OPTION (MAXRECURSION 0);
 <details>
 <summary><b>Click to expand: DAX formulas</summary> 
 
-
+------------------------------------------------
 **Within 18 Weeks (Latest Global %) & Target %**
 ```dax
 Within 18 Weeks (Latest Global %) = 
