@@ -49,7 +49,8 @@ Import all tables into Power BI
 
 <details>
 <summary><b>Click to expand: T-SQL Script</summary> 
-  
+
+
 **FACT table: Health_Board_Waiting_Times**
 ```sql
 CREATE VIEW Health_Board_Waiting_Times AS
@@ -125,6 +126,7 @@ OPTION (MAXRECURSION 0);
 
 <details>
 <summary><b>Click to expand: DAX formulas</summary> 
+
 
 **Within 18 Weeks (Latest Global %) & Target %**
 ```dax
