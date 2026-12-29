@@ -1,5 +1,6 @@
 # NHS-Scotland-CAMHS-Waiting-Times
-Child and Adolescent Mental Health Services (CAMHS) in Scotland are subject to deliver an up to 18-week wait for 90% of patients, from referral to specialist treatment. This dashboard reveals the CAMHS wait time performance for each of the 14 Scottish NHS Health Boards, from July 2012 to March 2026.
+A case study project analysing Child and Adolescent Mental Health Services (CAMHS) waiting time performance across the 14 different health boards in Scotland, from July 2012 until March 2026. The interactive dashboard reveals an overall improvement during the last few years with the current target (90% of the patients being seen by a specialist with 18 weeks of referral) met for the majority of Health Boards. The only Health Board consistently underperforming and not improving is NHS Lothian. Reasons for that may be a combination of: a long backlog which is difficult to clear, an increase in demand for services, and relatively reduced resources (funding, staff employed, hospital resources etc) for the patients covered.
+
 
 ## Datasets
 **CAMHS Health Board performance**
