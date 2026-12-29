@@ -41,17 +41,22 @@ Import all tables into Power BI
 ## Key Findings: Power BI
 - A visible decline in overall performance can be seen during the COVID19 pandemic (2020-2022), but with performance improving from 2024 and targets met for the majority of Health Boards from that year onwards. The COVID19-related underperformance seems to peak around the end of 2020/21 financial year, but does not seem to affect Health Boards like Ayrshire and Arran, Grampian, Orkney and Western Isles.
 
+![Image Alt](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_2012-2021.png?raw=true)
 
 - Only two health boards appear to be underperforming and not meeting NHS targets at the end of the 2025/2026 financial year: 1) NHS Dumfries and Galloway and 2) NHS Lothian. Of the two, the performance of only the latter is consistent with long term and severe underperformance.
 
+![Image Alt](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_DumfriesAndGalloway.png?raw=true)
+
+![Image Alt](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_Lothian.png?raw=true)
 
 - While the volume of patients may play a role for NHS Lothian underperformance, this alone cannot explain its poor underperformance, since NHS Greater Glasgow and Clyde Health Board, which tends to deal with larger volume of patients, significantly outperforms NHS Lothian outside the COVID19 period.
 
+![Image Alt](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_GGAC.png?raw=true)
 
 ## T-SQL Script & DAX formulas
 
 <details>
-<summary><b>Click to expand: T-SQL Script</summary> 
+<summary><b>Click to expand: T-SQL Scripts</summary> 
 
 ------------------------------------------
 **FACT table: Health_Board_Waiting_Times**
@@ -134,21 +139,12 @@ OPTION (MAXRECURSION 0);
 **Within 18 Weeks (Latest Global %) & Target %**
 ```dax
 Within 18 Weeks (Latest Global %) = 
-VAR LatestDateInSelection =
-    CALCULATE(
-        MAX('Health_Board_Waiting_Times'[Reporting Month Date]),
-        ALLSELECTED('Health_Board_Waiting_Times'[Reporting Month Date])
-    )
+VAR LatestDateInSelection = 
+    CALCULATE(MAX('Health_Board_Waiting_Times'[Reporting Month Date]), ALLSELECTED('Health_Board_Waiting_Times'[Reporting Month Date]))
 RETURN
-CALCULATE(
-    DIVIDE(
-        SUM('Health_Board_Waiting_Times'[Up to 18 Weeks]),
-        SUM('Health_Board_Waiting_Times'[Total])
-    ),
-    'Health_Board_Waiting_Times'[Reporting Month Date]
-        = LatestDateInSelection
-)
-
+CALCULATE(DIVIDE(SUM('Health_Board_Waiting_Times'[Up to 18 Weeks]), SUM('Health_Board_Waiting_Times'[Total])),
+    'Health_Board_Waiting_Times'[Reporting Month Date] = LatestDateInSelection)
+    
 
 Target % = 0.9
 ```
@@ -156,10 +152,7 @@ Target % = 0.9
 **PCT90 Wait Weeks (Latest) & Target Weeks**
 ```dax
 PCT90 Wait Weeks (Latest) = VAR LatestDateInSelection =
-    CALCULATE(
-        MAX('Health_Board_Waiting_Times'[Reporting Month Date]),
-        ALLSELECTED('Health_Board_Waiting_Times')
-    )
+    CALCULATE(MAX('Health_Board_Waiting_Times'[Reporting Month Date]), ALLSELECTED('Health_Board_Waiting_Times'))
 RETURN
 CALCULATE('Health_Board_Waiting_Times'[PCT90 Wait Weeks], 'Health_Board_Waiting_Times'[Reporting Month Date] = LatestDateInSelection)
 
@@ -169,11 +162,7 @@ Target Weeks = 18
 
 **Within 18 Weeks (%), PCT50 Wait Weeks, PCT90 Wait Weeks**
 ```dax
-Within 18 Weeks (%) = DIVIDE(
-        SUM('Health_Board_Waiting_Times'[Up to 18 Weeks]),
-        SUM('Health_Board_Waiting_Times'[Total]),
-        0
-    )
+Within 18 Weeks (%) = DIVIDE(SUM('Health_Board_Waiting_Times'[Up to 18 Weeks]), SUM('Health_Board_Waiting_Times'[Total]), 0)
 
 
 PCT50 Wait Weeks = MEDIAN(Health_Board_Waiting_Times[Median Wait Weeks])
@@ -194,63 +183,19 @@ IF(
 **Patients (Latest)**
 ```dax
 Patients (Latest) = 
-VAR SelectedHB =
-    SELECTEDVALUE(
-        'HealthBoards Summary'[Health Board]
-    )
-VAR LatestDateInSelection =
-    CALCULATE(
-        MAX(
-            'Health_Board_Waiting_Times'[Reporting Month Date]
-        ),
-        ALLSELECTED(
-            'Health_Board_Waiting_Times'
-        )
-    )
+VAR SelectedHB = SELECTEDVALUE('HealthBoards Summary'[Health Board])
+VAR LatestDateInSelection = CALCULATE(MAX('Health_Board_Waiting_Times'[Reporting Month Date]), ALLSELECTED('Health_Board_Waiting_Times'))
 RETURN
-CALCULATE(
-    SUM(
-        'Health_Board_Waiting_Times'[Total]
-    ),
-    TREATAS(
-        { SelectedHB },
-        'HealthBoards'[Health Board]
-    ),
-    'Health_Board_Waiting_Times'[Reporting Month Date]
-        = LatestDateInSelection
-)
+  CALCULATE(SUM('Health_Board_Waiting_Times'[Total]), TREATAS({ SelectedHB }, 'HealthBoards'[Health Board]), 'Health_Board_Waiting_Times'[Reporting Month Date] = LatestDateInSelection)
 ```
 
 **Within 18 Weeks (Latest %)**
 ```dax
 Within 18 Weeks (Latest %) = 
-VAR SelectedHB =
-    SELECTEDVALUE(
-        'HealthBoards Summary'[Health Board]
-    )
-VAR LatestDateInSelection =
-    CALCULATE(
-        MAX('Health_Board_Waiting_Times'[Reporting Month Date]),
-        ALLSELECTED('Health_Board_Waiting_Times')
-    )
+VAR SelectedHB = SELECTEDVALUE('HealthBoards Summary'[Health Board])
+VAR LatestDateInSelection = CALCULATE(MAX('Health_Board_Waiting_Times'[Reporting Month Date]), ALLSELECTED('Health_Board_Waiting_Times'))
 RETURN
-CALCULATE(
-    DIVIDE(
-        SUM('Health_Board_Waiting_Times'[Up to 18 Weeks]),
-        SUM('Health_Board_Waiting_Times'[Total])
-    ),
-    TREATAS(
-        { SelectedHB },
-        HealthBoards[Health Board]
-    ),
-    'Health_Board_Waiting_Times'[Reporting Month Date] = LatestDateInSelection
-)
+CALCULATE(DIVIDE(SUM('Health_Board_Waiting_Times'[Up to 18 Weeks]), SUM('Health_Board_Waiting_Times'[Total])), TREATAS({ SelectedHB }, HealthBoards[Health Board]), 'Health_Board_Waiting_Times'[Reporting Month Date] = LatestDateInSelection)
 ```
 
 </details>
-
-
-
-
-
-
