@@ -8,7 +8,7 @@ https://www.opendata.nhs.scot/dataset/child-and-adolescent-mental-health-waiting
 
 Fact table: Adjusted Patients Seen (Data from 07-2012 until 03-2026)
 
-Number of patients waiting for treatment at the end of the month for each NHS Health Board. The target standard for referral to treatment for specialist services is 18 weeks, since December 2014. 
+Number of patients waiting for treatment at the end of the month for each NHS Health Board. The target standard for referral to treatment is 18 weeks, since December 2014. 
 
 **Health Board codes**
 https://www.opendata.nhs.scot/dataset/geography-codes-and-labels/resource/652ff726-e676-4a20-abda-435b98dd7bdc
@@ -48,8 +48,9 @@ Import all tables into Power BI
 ## T-SQL Script & DAX formulas
 
 <details>
-<summary><b>Click to expand: Optimised T-SQL View Script</summary> 
+<summary><b>Click to expand: T-SQL Script</summary> 
   
+**FACT table: Health_Board_Waiting_Times**
 ```sql
 CREATE VIEW Health_Board_Waiting_Times AS
 SELECT
@@ -63,9 +64,11 @@ SELECT
 FROM dbo.Adjusted_Patients_Seen f
 INNER JOIN dbo.Health_Boards  d ON f.HB = d.HB
 WHERE f.HB != 'S92000003'
+```
 
 
--- 1. Create Date_UK Table
+**Dimension table: Date_UK**
+```sql
 CREATE TABLE dbo.Date_UK (
     DateKey INT PRIMARY KEY,                 -- YYYYMMDD
     FullDate DATE NOT NULL,                  -- YYYY-MM-DD
@@ -77,7 +80,7 @@ CREATE TABLE dbo.Date_UK (
     FinancialMonthNumber INT NOT NULL        -- April = 1, March = 12
 );
 
--- 2. Populate the table from 2012-01-01 to 2026-03-01 using a recursive CTE
+-- Populate the table from 2012-01-01 to 2026-03-01 using a recursive CTE
 WITH DateSequence AS (
     SELECT CAST('2012-01-01' AS DATE) AS CurrentDate
     UNION ALL
@@ -117,11 +120,13 @@ FROM DateSequence
 OPTION (MAXRECURSION 0);
 ```
 
+
 </details>
 
 <details>
 <summary><b>Click to expand: DAX formulas</summary> 
 
+**Within 18 Weeks (Latest Global %) & Target %**
 ```dax
 Within 18 Weeks (Latest Global %) = 
 VAR LatestDateInSelection =
@@ -139,8 +144,12 @@ CALCULATE(
         = LatestDateInSelection
 )
 
-Target % = 0.9
 
+Target % = 0.9
+```
+
+**PCT90 Wait Weeks (Latest) & Target Weeks**
+```dax
 PCT90 Wait Weeks (Latest) = VAR LatestDateInSelection =
     CALCULATE(
         MAX('Health_Board_Waiting_Times'[Reporting Month Date]),
@@ -149,31 +158,41 @@ PCT90 Wait Weeks (Latest) = VAR LatestDateInSelection =
 RETURN
 CALCULATE('Health_Board_Waiting_Times'[PCT90 Wait Weeks], 'Health_Board_Waiting_Times'[Reporting Month Date] = LatestDateInSelection)
 
-Target Weeks = 18
 
+Target Weeks = 18
+```
+
+**Within 18 Weeks (%), PCT50 Wait Weeks, PCT90 Wait Weeks**
+```dax
 Within 18 Weeks (%) = DIVIDE(
         SUM('Health_Board_Waiting_Times'[Up to 18 Weeks]),
         SUM('Health_Board_Waiting_Times'[Total]),
         0
     )
 
+
 PCT50 Wait Weeks = MEDIAN(Health_Board_Waiting_Times[Median Wait Weeks])
 
-PCT90 Wait Weeks = MEDIAN(Health_Board_Waiting_Times[90th Percentile Wait Weeks])
 
+PCT90 Wait Weeks = MEDIAN(Health_Board_Waiting_Times[90th Percentile Wait Weeks])
+```
+
+**Financial Year (End)**
+```dax
 Financial Year (End) = 
 IF(
     MONTH('Date_UK'[FullDate]) >= 4,
     YEAR('Date_UK'[FullDate]) + 1,
     YEAR('Date_UK'[FullDate])
 )
-
+```
+**Patients (Latest)**
+```dax
 Patients (Latest) = 
 VAR SelectedHB =
     SELECTEDVALUE(
         'HealthBoards Summary'[Health Board]
     )
-
 VAR LatestDateInSelection =
     CALCULATE(
         MAX(
@@ -183,7 +202,6 @@ VAR LatestDateInSelection =
             'Health_Board_Waiting_Times'
         )
     )
-
 RETURN
 CALCULATE(
     SUM(
@@ -196,19 +214,20 @@ CALCULATE(
     'Health_Board_Waiting_Times'[Reporting Month Date]
         = LatestDateInSelection
 )
+```
 
+**Within 18 Weeks (Latest %)**
+```dax
 Within 18 Weeks (Latest %) = 
 VAR SelectedHB =
     SELECTEDVALUE(
         'HealthBoards Summary'[Health Board]
     )
-
 VAR LatestDateInSelection =
     CALCULATE(
         MAX('Health_Board_Waiting_Times'[Reporting Month Date]),
         ALLSELECTED('Health_Board_Waiting_Times')
     )
-
 RETURN
 CALCULATE(
     DIVIDE(
