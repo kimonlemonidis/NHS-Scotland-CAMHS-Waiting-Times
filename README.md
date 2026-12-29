@@ -1,5 +1,5 @@
 # NHS-Scotland-CAMHS-Waiting-Times
-A case study project analysing Child and Adolescent Mental Health Services (CAMHS) waiting time performance across the 14 different health boards in Scotland, from July 2012 until March 2026. The interactive dashboard reveals an overall improvement during the last few years with the current target (90% of the patients being seen by a specialist with 18 weeks of referral) met for the majority of Health Boards. The only Health Board consistently underperforming and not improving is NHS Lothian. Reasons for that may be a combination of: a long backlog which is difficult to clear, an increase in demand for services, and relatively reduced resources (funding, staff employed, hospital resources etc) for the patients covered.
+A case study project analysing Child and Adolescent Mental Health Services (CAMHS) waiting time performance across the 14 Health Boards in Scotland, from July 2012 until March 2026. The interactive dashboard reveals an overall improvement during the last few years with the current target (90% of the patients being seen by a specialist within 18 weeks of referral) met for the majority of Health Boards. The only Health Board consistently underperforming and not improving is NHS Lothian. Reasons for that may be a combination of: a long backlog which is difficult to clear, an increase in demand for services, and relatively reduced resources (funding, staff employed, hospital resources etc) for the patients covered.
 
 
 ## Datasets
@@ -9,7 +9,7 @@ https://www.opendata.nhs.scot/dataset/child-and-adolescent-mental-health-waiting
 
 Fact table: Adjusted Patients Seen (Data from 07-2012 until 03-2026)
 
-Number of patients waiting for treatment at the end of the month for each NHS Health Board. The target standard for referral to treatment is 18 weeks, since December 2014. 
+Number of patients seen for a first appointment each month by each NHS Health Board. The target standard for referral to treatment is 18 weeks, since December 2014. 
 
 **Health Board codes**
 
@@ -20,18 +20,19 @@ https://www.opendata.nhs.scot/dataset/geography-codes-and-labels/resource/652ff7
 
 
 ## Data Preparation: Microsoft SQL Server (T-SQL)
-- Import table “*camhs-adjusted-patients-seen.csv*” into Microsoft SQL Server as a flat file and rename this  into “*Adjusted_Patients_Seen*”. 
-Import table “*hb14_hb19.csv*” into Microsoft SQL Server as a flat file and rename this into “*Health_Boards*”.
-Produce a VIEW table by joining the fact table Adjusted_Patients_Seen with the DIMENSION table *Health_Boards*, and keeping only columns corresponding to the name of the Health Board, the month-date, the total patients seen, the total patients seen up to 18 weeks, the median time (in weeks) of patients seen and the 90% percentile time (in weeks) of patients seen. This is for performance optimisation, so that only the data required are imported into Power BI.  
+- Import table “*camhs-adjusted-patients-seen.csv*” into Microsoft SQL Server as a flat file and rename it to “*Adjusted_Patients_Seen*”. 
+Import table “*hb14_hb19.csv*” into Microsoft SQL Server as a flat file and rename it to “*Health_Boards*”.
+Produce an SQL view table by joining the FACT table Adjusted_Patients_Seen with the DIMENSION table *Health_Boards*, and keeping only columns corresponding to the name of the Health Board, the month-date, the total patients seen, the total patients seen up to 18 weeks, the median time (in weeks) of patients seen and the 90% percentile time (in weeks) of patients seen. This is for performance optimisation, so that only the data required are imported into Power BI.  
 - Create a “*Date_UK*” DIMENSION table in Microsoft SQL Server, with columns *DateKey*, *FullDate* (ranging from 01-07-2012 until 01-03-2026), *CalendarYear*, *CalendarMonth*, *MonthName*, *FinancialYear*, *FinancialQuarter*, and *FinancialMonthNumber*. 
-Import all tables into Power BI 
+Import all tables into Power BI. 
 
 ## Modeling & Visualisation: Power BI
 - Create a table (*HealthBoards*) with only one column listing the 14 Health Boards (*Health Board*). Connect this to the FACT table using the common Health Board column. This would be for filtering results for each Health Board.
 - Do the same as above, but name the table *HealthBoards Summary* and have this disconnected from the other tables. This is for populating the latest data regarding health board performance and number of patients, but with disabled filtering upon clicking on each row.
 - Review/establish connections (STAR Schema) between the FACT table (*Health_Board_Waiting_Times*) with two of the dimension tables (*Date_UK*, *HealthBoards*).
-- Create  in *Health_Board_Waiting_Times table*, DAX measures for: *Within 18 weeks (%)*, *Within 18 weeks (Latest %)*, *Within 18 weeks (Latest Global %)*, *50% percentile (PCT50) Wait Weeks*, *90% percentile (PCT90) Wait Weeks*, *90% percentile (PCT90) Wait Weeks (Latest)*, and in *Date_UK* table a DAX a measure for *FinancialYear (End)*.
-- Create within the Dashboard, a) a title, b) KPIs with info about the latest global: percentage of patients seen within 18 weeks and the number of weeks required for 90% of patients to be seen, c) a card displaying the latest reporting date (Month and Year), d) area charts displaying, either percentages of patients seen within 18 weeks, or median/90th percentile wait times in weeks, for the whole duration for which data was collected (July 2012 - March 2026), e) a table with some of the latest data (% of patients seen within 18 weeks and the total number of patients in that period) for each Health Board. Add also: f) a slicer for filtering results according to the Financial Year (End) and g), another slicer for filtering for a specific Health Board. Lastly, h) add NHS and CAMHS logos.
+- In the *Health_Board_Waiting_Times table*, create DAX measures for: *Within 18 weeks (%)*, *Within 18 weeks (Latest %)*, *Within 18 weeks (Latest Global %)*, *50th percentile (PCT50) Wait Weeks*, *90th percentile (PCT90) Wait Weeks*, *90th percentile (PCT90) Wait Weeks (Latest)*.
+- In the *Date_UK* table, create a DAX calculated column for *FinancialYear (End)*.
+- Create within the Dashboard, a) a title, b) KPIs showing the latest global: percentage of patients seen within 18 weeks and the number of weeks required for 90% of patients to be seen, c) a card displaying the latest reporting date (Month and Year), d) area charts displaying, either percentages of patients seen within 18 weeks, or median/90th percentile wait times in weeks, for the whole duration for which data was collected (July 2012 - March 2026), e) a table with some of the latest data (% of patients seen within 18 weeks and the total number of patients in that period) for each Health Board. Add also: f) a slicer for filtering results according to the Financial Year (End) and g), another slicer for filtering for a specific Health Board. Lastly, h) add NHS and CAMHS logos.
 
 ![Image Alt](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_Connections.png?raw=true)
 
@@ -40,17 +41,17 @@ Import all tables into Power BI
 
 
 ## Key Findings: Power BI
-- A visible decline in overall performance can be seen during the COVID19 pandemic (2020-2022), but with performance improving from 2024 and targets met for the majority of Health Boards from that year onwards. The COVID19-related underperformance seems to peak around the end of 2020/21 financial year, but does not seem to affect Health Boards like Ayrshire and Arran, Grampian, Orkney and Western Isles.
+- A visible decline in overall performance can be seen during the COVID19 pandemic (2020-2022), but with performance improving from 2024 and targets met for the majority of Health Boards from that year onwards. The COVID-19-related underperformance seems to peak around the end of 2020/21 financial year, but does not seem to affect Health Boards like Ayrshire and Arran, Grampian, Orkney and Western Isles.
 
 ![Image Alt](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_2012-2021.png?raw=true)
 
-- Only two health boards appear to be underperforming and not meeting NHS targets at the end of the 2025/2026 financial year: 1) NHS Dumfries and Galloway and 2) NHS Lothian. Of the two, the performance of only the latter is consistent with long term and severe underperformance.
+- Only two health boards appear to be underperforming and not meeting NHS targets at the end of the 2025/2026 financial year: 1) NHS Dumfries and Galloway and 2) NHS Lothian. Of the two, the performance of only the latter shows consistent, long-term, and severe underperformance.
 
 ![Image Alt](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_DumfriesAndGalloway.png?raw=true)
 
 ![Image Alt](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_Lothian.png?raw=true)
 
-- While the volume of patients may play a role for NHS Lothian underperformance, this alone cannot explain its poor underperformance, since NHS Greater Glasgow and Clyde Health Board, which tends to deal with larger volume of patients, significantly outperforms NHS Lothian outside the COVID19 period.
+- While the volume of patients may play a role for NHS Lothian underperformance, this alone cannot explain the trend, since NHS Greater Glasgow and Clyde Health Board, which tends to deal with larger volume of patients, significantly outperforms NHS Lothian outside the COVID-19 period.
 
 ![Image Alt](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_GGAC.png?raw=true)
 
@@ -69,7 +70,7 @@ SELECT
     TotalPatientsSeen AS Total,
     NumberOfPatientsSeen0To18Weeks AS [Up to 18 Weeks],
     MedianWeeksPatientsSeen AS [Median Wait Weeks],
-    _90thPercentileWeeksPatientsSeen AS [90th Percentile Wait Weeks],
+    _90thPercentileWeeksPatientsSeen AS [90th Percentile Wait Weeks]
 
 FROM dbo.Adjusted_Patients_Seen f
 INNER JOIN dbo.Health_Boards  d ON f.HB = d.HB
@@ -90,9 +91,9 @@ CREATE TABLE dbo.Date_UK (
     FinancialMonthNumber INT NOT NULL        -- April = 1, March = 12
 );
 
--- Populate the table from 2012-01-01 to 2026-03-01 using a recursive CTE
+-- Populate the table from 2012-07-01 to 2026-03-01 using a recursive CTE
 WITH DateSequence AS (
-    SELECT CAST('2012-01-01' AS DATE) AS CurrentDate
+    SELECT CAST('2012-07-01' AS DATE) AS CurrentDate
     UNION ALL
     SELECT DATEADD(DAY, 1, CurrentDate)
     FROM DateSequence
@@ -166,10 +167,10 @@ Target Weeks = 18
 Within 18 Weeks (%) = DIVIDE(SUM('Health_Board_Waiting_Times'[Up to 18 Weeks]), SUM('Health_Board_Waiting_Times'[Total]), 0)
 
 
-PCT50 Wait Weeks = MEDIAN(Health_Board_Waiting_Times[Median Wait Weeks])
+PCT50 Wait Weeks = MEDIAN('Health_Board_Waiting_Times'[Median Wait Weeks])
 
 
-PCT90 Wait Weeks = MEDIAN(Health_Board_Waiting_Times[90th Percentile Wait Weeks])
+PCT90 Wait Weeks = MEDIAN('Health_Board_Waiting_Times'[90th Percentile Wait Weeks])
 ```
 
 **Financial Year (End)**
