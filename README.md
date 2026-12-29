@@ -1,2 +1,232 @@
 # NHS-Scotland-CAMHS-Waiting-Times
-Child and Adolescent Mental Health Services (CAMHS) in Scotland are subject to deliver an up to 18-week wait for 90% of patients, from referral to specialist treatment. This dashboard reveals the CAMHS wait time performance for each of the 14 Scottish NHS Health Boards, from Julu 2012 to March 2026.
+Child and Adolescent Mental Health Services (CAMHS) in Scotland are subject to deliver an up to 18-week wait for 90% of patients, from referral to specialist treatment. This dashboard reveals the CAMHS wait time performance for each of the 14 Scottish NHS Health Boards, from July 2012 to March 2026.
+
+## Datasets
+**CAMHS Health Board performance**
+
+https://www.opendata.nhs.scot/dataset/child-and-adolescent-mental-health-waiting-times
+
+Fact table: Adjusted Patients Seen (Data from 07-2012 until 03-2026)
+
+Number of patients waiting for treatment at the end of the month for each NHS Health Board. The target standard for referral to treatment for specialist services is 18 weeks, since December 2014. 
+
+**Health Board codes**
+https://www.opendata.nhs.scot/dataset/geography-codes-and-labels/resource/652ff726-e676-4a20-abda-435b98dd7bdc
+
+
+9 digit standard geography codes (S08) and matching labels Health Board 2014 (revised in 2018 & 2019) in the health sector. All 14 Health Boards are listed with their corresponding name and the country code for Scotland.
+
+
+## Data Preparation: Microsoft SQL Server (T-SQL)
+Import table “*camhs-adjusted-patients-seen.csv*” into Microsoft SQL Server as a flat file and rename this  into “*Adjusted_Patients_Seen*”. 
+Import table “*hb14_hb19.csv*” into Microsoft SQL Server as a flat file and rename this into “*Health_Boards*”.
+Produce a VIEW table by joining the fact table Adjusted_Patients_Seen with the DIMENSION table *Health_Boards*, and keeping only columns corresponding to the name of the Health Board, the month-date, the total patients seen, the total patients seen up to 18 weeks, the median time (in weeks) of patients seen and the 90% percentile time (in weeks) of patients seen. This is for performance optimisation, so that only the data required are imported into Power BI.  
+Create a “*Date_UK*” DIMENSION table in Microsoft SQL Server, with columns *DateKey*, *FullDate* (ranging from 01-07-2012 until 01-03-2026), *CalendarYear*, *CalendarMonth*, *MonthName*, *FinancialYear*, *FinancialQuarter*, and *FinancialMonthNumber*. 
+Import all tables into Power BI 
+
+## Modeling & Visualisation: Power BI
+- Create a table (*HealthBoards*) with only one column listing the 14 Health Boards (*Health Board*). Connect this to the FACT table using the common Health Board column. This would be for filtering results for each Health Board.
+- Do the same as above, but name the table *HealthBoards Summary* and have this disconnected from the other tables. This is for populating the latest data regarding health board performance and number of patients, but with disabled filtering upon clicking on each row.
+- Review/establish connections (STAR Schema) between the FACT table (*Health_Board_Waiting_Times*) with two of the dimension tables (*Date_UK*, *HealthBoards*).
+- Create  in *Health_Board_Waiting_Times table*, DAX measures for: *Within 18 weeks (%)*, *Within 18 weeks (Latest %)*, *Within 18 weeks (Latest Global %)*, *50% percentile (PCT50) Wait Weeks*, *90% percentile (PCT90) Wait Weeks*, *90% percentile (PCT90) Wait Weeks (Latest)*, and in *Date_UK* table a DAX a measure for *FinancialYear (End)*.
+- Create within the Dashboard, a) a title, b) KPIs with info about the latest global: percentage of patients seen within 18 weeks and the number of weeks required for 90% of patients to be seen, c) a card displaying the latest reporting date (Month and Year), d) area charts displaying, either percentages of patients seen within 18 weeks, or median/90th percentile wait times in weeks, for the whole duration for which data was collected (July 2012 - March 2026), e) a table with some of the latest data (% of patients seen within 18 weeks and the total number of patients in that period) for each Health Board. Add also: f) a slicer for filtering results according to the Financial Year (End) and g), another slicer for filtering for a specific Health Board. Lastly, h) add NHS and CAMHS logos.
+
+
+
+
+
+## Key Findings: Power BI
+- A visible decline in overall performance can be seen during the COVID19 pandemic (2020-2022), but with performance improving from 2024 and targets met for the majority of Health Boards from that year onwards. The COVID19-related underperformance seems to peak around the end of 2020/21 financial year, but does not seem to affect Health Boards like Ayrshire and Arran, Grampian, Orkney and Western Isles.
+
+
+- Only two health boards appear to be underperforming and not meeting NHS targets at the end of the 2025/2026 financial year: 1) NHS Dumfries and Galloway and 2) NHS Lothian. Of the two, the performance of only the latter is consistent with long term and severe underperformance.
+
+
+- While the volume of patients may play a role for NHS Lothian underperformance, this alone cannot explain its poor underperformance, since NHS Greater Glasgow and Clyde Health Board, which tends to deal with larger volume of patients, significantly outperforms NHS Lothian outside the COVID19 period.
+
+
+## T-SQL Script & DAX formulas
+
+<details>
+<summary><b>Click to expand: Optimised T-SQL View Script</summary> 
+  
+```sql
+CREATE VIEW Health_Board_Waiting_Times AS
+SELECT
+    HBName AS [Health Board],
+    CAST(CONCAT(Month, '01') AS DATE) AS [Reporting Month Date],
+    TotalPatientsSeen AS Total,
+    NumberOfPatientsSeen0To18Weeks AS [Up to 18 Weeks],
+    MedianWeeksPatientsSeen AS [Median Wait Weeks],
+    _90thPercentileWeeksPatientsSeen AS [90th Percentile Wait Weeks],
+
+FROM dbo.Adjusted_Patients_Seen f
+INNER JOIN dbo.Health_Boards  d ON f.HB = d.HB
+WHERE f.HB != 'S92000003'
+
+
+-- 1. Create Date_UK Table
+CREATE TABLE dbo.Date_UK (
+    DateKey INT PRIMARY KEY,                 -- YYYYMMDD
+    FullDate DATE NOT NULL,                  -- YYYY-MM-DD
+    CalendarYear INT NOT NULL,
+    CalendarMonth INT NOT NULL,
+    MonthName VARCHAR(10) NOT NULL,
+    FinancialYear VARCHAR(7) NOT NULL,       -- e.g., "2024/25"
+    FinancialQuarter VARCHAR(2) NOT NULL,    -- e.g., "Q4"
+    FinancialMonthNumber INT NOT NULL        -- April = 1, March = 12
+);
+
+-- 2. Populate the table from 2012-01-01 to 2026-03-01 using a recursive CTE
+WITH DateSequence AS (
+    SELECT CAST('2012-01-01' AS DATE) AS CurrentDate
+    UNION ALL
+    SELECT DATEADD(DAY, 1, CurrentDate)
+    FROM DateSequence
+    WHERE CurrentDate < '2026-03-01'
+)
+INSERT INTO dbo.Date_UK
+SELECT 
+    CAST(CONVERT(VARCHAR(8), CurrentDate, 112) AS INT) AS DateKey,
+    CurrentDate AS FullDate,
+    YEAR(CurrentDate) AS CalendarYear,
+    MONTH(CurrentDate) AS CalendarMonth,
+    DATENAME(MONTH, CurrentDate) AS MonthName,
+    
+    -- UK Financial Year (April - March)
+    CASE 
+        WHEN MONTH(CurrentDate) >= 4 THEN CONCAT(YEAR(CurrentDate), '/', (YEAR(CurrentDate) + 1) % 100)
+        ELSE CONCAT(YEAR(CurrentDate) - 1, '/', YEAR(CurrentDate) % 100)
+    END AS FinancialYear,
+    
+    -- UK Financial Quarter
+    CASE 
+        WHEN MONTH(CurrentDate) BETWEEN 4 AND 6 THEN 'Q1'
+        WHEN MONTH(CurrentDate) BETWEEN 7 AND 9 THEN 'Q2'
+        WHEN MONTH(CurrentDate) BETWEEN 10 AND 12 THEN 'Q3'
+        ELSE 'Q4'
+    END AS FinancialQuarter,
+    
+    -- Financial Month Order for sorting visuals correctly (April = 1, March = 12)
+    CASE 
+        WHEN MONTH(CurrentDate) >= 4 THEN MONTH(CurrentDate) - 3
+        ELSE MONTH(CurrentDate) + 9
+    END AS FinancialMonthNumber
+
+FROM DateSequence
+OPTION (MAXRECURSION 0);
+```
+
+</details>
+
+<details>
+<summary><b>Click to expand: DAX formulas</summary> 
+
+```dax
+Within 18 Weeks (Latest Global %) = 
+VAR LatestDateInSelection =
+    CALCULATE(
+        MAX('Health_Board_Waiting_Times'[Reporting Month Date]),
+        ALLSELECTED('Health_Board_Waiting_Times'[Reporting Month Date])
+    )
+RETURN
+CALCULATE(
+    DIVIDE(
+        SUM('Health_Board_Waiting_Times'[Up to 18 Weeks]),
+        SUM('Health_Board_Waiting_Times'[Total])
+    ),
+    'Health_Board_Waiting_Times'[Reporting Month Date]
+        = LatestDateInSelection
+)
+
+Target % = 0.9
+
+PCT90 Wait Weeks (Latest) = VAR LatestDateInSelection =
+    CALCULATE(
+        MAX('Health_Board_Waiting_Times'[Reporting Month Date]),
+        ALLSELECTED('Health_Board_Waiting_Times')
+    )
+RETURN
+CALCULATE('Health_Board_Waiting_Times'[PCT90 Wait Weeks], 'Health_Board_Waiting_Times'[Reporting Month Date] = LatestDateInSelection)
+
+Target Weeks = 18
+
+Within 18 Weeks (%) = DIVIDE(
+        SUM('Health_Board_Waiting_Times'[Up to 18 Weeks]),
+        SUM('Health_Board_Waiting_Times'[Total]),
+        0
+    )
+
+PCT50 Wait Weeks = MEDIAN(Health_Board_Waiting_Times[Median Wait Weeks])
+
+PCT90 Wait Weeks = MEDIAN(Health_Board_Waiting_Times[90th Percentile Wait Weeks])
+
+Financial Year (End) = 
+IF(
+    MONTH('Date_UK'[FullDate]) >= 4,
+    YEAR('Date_UK'[FullDate]) + 1,
+    YEAR('Date_UK'[FullDate])
+)
+
+Patients (Latest) = 
+VAR SelectedHB =
+    SELECTEDVALUE(
+        'HealthBoards Summary'[Health Board]
+    )
+
+VAR LatestDateInSelection =
+    CALCULATE(
+        MAX(
+            'Health_Board_Waiting_Times'[Reporting Month Date]
+        ),
+        ALLSELECTED(
+            'Health_Board_Waiting_Times'
+        )
+    )
+
+RETURN
+CALCULATE(
+    SUM(
+        'Health_Board_Waiting_Times'[Total]
+    ),
+    TREATAS(
+        { SelectedHB },
+        'HealthBoards'[Health Board]
+    ),
+    'Health_Board_Waiting_Times'[Reporting Month Date]
+        = LatestDateInSelection
+)
+
+Within 18 Weeks (Latest %) = 
+VAR SelectedHB =
+    SELECTEDVALUE(
+        'HealthBoards Summary'[Health Board]
+    )
+
+VAR LatestDateInSelection =
+    CALCULATE(
+        MAX('Health_Board_Waiting_Times'[Reporting Month Date]),
+        ALLSELECTED('Health_Board_Waiting_Times')
+    )
+
+RETURN
+CALCULATE(
+    DIVIDE(
+        SUM('Health_Board_Waiting_Times'[Up to 18 Weeks]),
+        SUM('Health_Board_Waiting_Times'[Total])
+    ),
+    TREATAS(
+        { SelectedHB },
+        HealthBoards[Health Board]
+    ),
+    'Health_Board_Waiting_Times'[Reporting Month Date] = LatestDateInSelection
+)
+```
+
+</details>
+
+
+
+
+
+
