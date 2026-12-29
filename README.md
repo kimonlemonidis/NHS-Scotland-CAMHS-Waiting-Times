@@ -30,35 +30,35 @@ Import all tables into Power BI.
 - Create a table (*HealthBoards*) with only one column listing the 14 Health Boards (*Health Board*). Connect this to the FACT table using the common Health Board column. This would be for filtering results for each Health Board.
 - Do the same as above, but name the table *HealthBoards Summary* and have this disconnected from the other tables. This is for populating the latest data regarding health board performance and number of patients, but with disabled filtering upon clicking on each row.
 - Review/establish connections (STAR Schema) between the FACT table (*Health_Board_Waiting_Times*) with two of the dimension tables (*Date_UK*, *HealthBoards*).
-- In the *Health_Board_Waiting_Times table*, create DAX measures for: *Within 18 weeks (%)*, *Within 18 weeks (Latest %)*, *Within 18 weeks (Latest Global %)*, *50th percentile (PCT50) Wait Weeks*, *90th percentile (PCT90) Wait Weeks*, *90th percentile (PCT90) Wait Weeks (Latest)*.
+- In the *Health_Board_Waiting_Times table*, create DAX measures for: *Within 18 weeks (%)*, *Within 18 weeks (Latest %)*, *Within 18 weeks (Latest Global %)*, *50th percentile (PCT50) Wait Weeks*, *90th percentile (PCT90) Wait Weeks*, *90th percentile (PCT90) Wait Weeks (Latest)*, *Target (%)*, *Target Weeks* and *Patients (Latest)*.
 - In the *Date_UK* table, create a DAX calculated column for *FinancialYear (End)*.
 - Create within the Dashboard, a) a title, b) KPIs showing the latest global: percentage of patients seen within 18 weeks and the number of weeks required for 90% of patients to be seen, c) a card displaying the latest reporting date (Month and Year), d) area charts displaying, either percentages of patients seen within 18 weeks, or median/90th percentile wait times in weeks, for the whole duration for which data was collected (July 2012 - March 2026), e) a table with some of the latest data (% of patients seen within 18 weeks and the total number of patients in that period) for each Health Board. Add also: f) a slicer for filtering results according to the Financial Year (End) and g), another slicer for filtering for a specific Health Board. Lastly, h) add NHS and CAMHS logos.
 
-![Image Alt](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_Connections.png?raw=true)
+![Connections](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_Connections.png?raw=true)
 
-![Image Alt](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_Dashboard.png?raw=true)
+![Dashboard](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_Dashboard.png?raw=true)
 
 
 
 ## Key Findings: Power BI
 - A visible decline in overall performance can be seen during the COVID19 pandemic (2020-2022), but with performance improving from 2024 and targets met for the majority of Health Boards from that year onwards. The COVID-19-related underperformance seems to peak around the end of 2020/21 financial year, but does not seem to affect Health Boards like Ayrshire and Arran, Grampian, Orkney and Western Isles.
 
-![Image Alt](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_2012-2021.png?raw=true)
+![2012-2021 data](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_2012-2021.png?raw=true)
 
 - Only two health boards appear to be underperforming and not meeting NHS targets at the end of the 2025/2026 financial year: 1) NHS Dumfries and Galloway and 2) NHS Lothian. Of the two, the performance of only the latter shows consistent, long-term, and severe underperformance.
 
-![Image Alt](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_DumfriesAndGalloway.png?raw=true)
+![Dumfries & Galloway](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_DumfriesAndGalloway.png?raw=true)
 
-![Image Alt](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_Lothian.png?raw=true)
+![Lothian](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_Lothian.png?raw=true)
 
 - While the volume of patients may play a role for NHS Lothian underperformance, this alone cannot explain the trend, since NHS Greater Glasgow and Clyde Health Board, which tends to deal with larger volume of patients, significantly outperforms NHS Lothian outside the COVID-19 period.
 
-![Image Alt](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_GGAC.png?raw=true)
+![GGC](https://github.com/kimonlemonidis/NHS-Scotland-CAMHS-Waiting-Times/blob/main/CAMHS_PowerBI_GGAC.png?raw=true)
 
 ## T-SQL Script & DAX formulas
 
 <details>
-<summary><b>Click to expand: T-SQL Scripts</summary> 
+<summary><b>Click to expand: T-SQL Scripts</b></summary>
 
 ------------------------------------------
 **FACT table: Health_Board_Waiting_Times**
@@ -135,7 +135,7 @@ OPTION (MAXRECURSION 0);
 </details>
 
 <details>
-<summary><b>Click to expand: DAX formulas</summary> 
+<summary><b>Click to expand: DAX formulas</b></summary> 
 
 ------------------------------------------------
 **Within 18 Weeks (Latest Global %) & Target %**
